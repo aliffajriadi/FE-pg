@@ -12,7 +12,7 @@ const ENDPOINT_NOTES: Record<string, Partial<Endpoint>> = {
   'create-invoice': {
     warning:
       'Lisensi MyPG harus aktif. Jika masa aktif habis, endpoint ini mengembalikan HTTP 402. Invoice sandbox (mp_test_) tetap bisa dibuat tanpa lisensi.',
-    note: 'totalAmount bisa lebih besar beberapa rupiah dari amount (kode unik, maksimal +999, bisa diatur di Pengaturan MyPG) agar setiap invoice yang menunggu punya total berbeda dan pembayaran dikenali otomatis. Tampilkan totalAmount ke pelanggan, atau arahkan ke paymentUrl. Field payment_number berisi QRIS dinamis dari QRIS milik Anda. Masa berlaku invoice bisa berbeda-beda (diatur di Pengaturan MyPG, dan dipersingkat jadi 5 menit bila deteksi Shopee otomatis aktif): pakai expiresIn (sisa detik) dan serverTime untuk hitung-mundur dan jadwal pengecekan di sisi klien, jangan mengasumsikan durasi tetap.',
+    note: 'platformFee berisi biaya admin dari aturan Biaya Admin di Pengaturan MyPG (0 bila tidak ada aturan yang cocok); biaya ini dibayar pelanggan dan masuk ke QRIS Anda. totalAmount = amount + platformFee + kode unik. Kode unik membuat total lebih besar beberapa rupiah ( maksimal +999, bisa diatur di Pengaturan MyPG) agar setiap invoice yang menunggu punya total berbeda dan pembayaran dikenali otomatis. Tampilkan totalAmount ke pelanggan, atau arahkan ke paymentUrl. Field payment_number berisi QRIS dinamis dari QRIS milik Anda. Masa berlaku invoice bisa berbeda-beda (diatur di Pengaturan MyPG, dan dipersingkat jadi 5 menit bila deteksi Shopee otomatis aktif): pakai expiresIn (sisa detik) dan serverTime untuk hitung-mundur dan jadwal pengecekan di sisi klien, jangan mengasumsikan durasi tetap.',
   },
   'sync-invoice': {
     summary: 'Ambil status terbaru invoice',

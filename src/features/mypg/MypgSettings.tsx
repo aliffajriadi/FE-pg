@@ -1,13 +1,13 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Send } from 'lucide-react';
+import { Plus, Send, Trash2 } from 'lucide-react';
 import { mypgApi, type MypgSettings, type MypgSettingsUpdate } from '@/lib/api/mypg';
 import { useApiMutation } from '@/hooks/use-api-mutation';
-import { cn } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -29,28 +29,56 @@ const EXPIRY_PRESETS = [
 
 const schema = z
   .object({
-  expiryMinutes: z.number({ error: 'Wajib diisi' }).int('Bilangan bulat').min(5, 'Minimal 5 menit').max(10080, 'Maksimal 7 hari (10080 menit)'),
-  maxUniqueCode: z.number({ error: 'Wajib diisi' }).int('Bilangan bulat').min(0, 'Minimal 0').max(999, 'Maksimal 999'),
-  manualPaidWebhook: z.boolean(),
-  expiredWebhook: z.boolean(),
-  displayName: z.string().trim().max(60, 'Maksimal 60 karakter'),
-  returnUrl: z.union([z.literal(''), z.url('URL tidak valid')]),
-  telegramEnabled: z.boolean(),
-  telegramChatId: z
-    .string()
-    .trim()
-    .refine((v) => !v || /^-?\d{5,20}$/.test(v) || /^@[A-Za-z0-9_]{5,32}$/.test(v), 'Contoh: 123456789, -1001234567890, atau @channel_anda'),
-  botMode: z.enum(['system', 'own']),
-  telegramBotToken: z
-    .string()
-    .trim()
-    .refine((v) => !v || /^\d{5,15}:[A-Za-z0-9_-]{30,}$/.test(v), 'Format token dari @BotFather, mis. 123456:ABC...'),
-  hasTelegramBotToken: z.boolean(),
-  tgNotifyPaid: z.boolean(),
-  tgNotifyUnmatched: z.boolean(),
-  tgNotifyExpired: z.boolean(),
+    expiryMinutes: z
+      .number({ error: 'Wajib diisi' })
+      .int('Bilangan bulat')
+      .min(5, 'Minimal 5 menit')
+      .max(10080, 'Maksimal 7 hari (10080 menit)'),
+    maxUniqueCode: z.number({ error: 'Wajib diisi' }).int('Bilangan bulat').min(0, 'Minimal 0').max(999, 'Maksimal 999'),
+    manualPaidWebhook: z.boolean(),
+    expiredWebhook: z.boolean(),
+    displayName: z.string().trim().max(60, 'Maksimal 60 karakter'),
+    returnUrl: z.union([z.literal(''), z.url('URL tidak valid')]),
+    feeRules: z
+      .array(
+        z.object({
+          min: z.number({ error: 'Wajib diisi' }).int('Bilangan bulat').min(0, 'Minimal 0'),
+          flat: z
+            .number({ error: 'Isi 0 bila tidak dipakai' })
+            .int('Bilangan bulat')
+            .min(0, 'Minimal 0')
+            .max(1000000, 'Maksimal Rp1.000.000'),
+          percent: z
+            .number({ error: 'Isi 0 bila tidak dipakai' })
+            .min(0, 'Minimal 0')
+            .max(50, 'Maksimal 50%')
+            .refine((v) => Math.round(v * 100) === v * 100, 'Maksimal 2 desimal'),
+        }),
+      )
+      .max(20, 'Maksimal 20 aturan'),
+    telegramEnabled: z.boolean(),
+    telegramChatId: z
+      .string()
+      .trim()
+      .refine(
+        (v) => !v || /^-?\d{5,20}$/.test(v) || /^@[A-Za-z0-9_]{5,32}$/.test(v),
+        'Contoh: 123456789, -1001234567890, atau @channel_anda',
+      ),
+    botMode: z.enum(['system', 'own']),
+    telegramBotToken: z
+      .string()
+      .trim()
+      .refine((v) => !v || /^\d{5,15}:[A-Za-z0-9_-]{30,}$/.test(v), 'Format token dari @BotFather, mis. 123456:ABC...'),
+    hasTelegramBotToken: z.boolean(),
+    tgNotifyPaid: z.boolean(),
+    tgNotifyUnmatched: z.boolean(),
+    tgNotifyExpired: z.boolean(),
   })
   .superRefine((v, ctx) => {
+    v.feeRules.forEach((r, i) => {
+      if (v.feeRules.findIndex((o) => o.min === r.min) !== i)
+        ctx.addIssue({ code: 'custom', path: ['feeRules', i, 'min'], message: 'Nominal ini sudah dipakai aturan lain' });
+    });
     if (v.telegramEnabled && !v.telegramChatId) ctx.addIssue({ code: 'custom', path: ['telegramChatId'], message: 'Chat ID wajib diisi' });
     if (v.telegramEnabled && v.botMode === 'own' && !v.telegramBotToken && !v.hasTelegramBotToken) {
       ctx.addIssue({ code: 'custom', path: ['telegramBotToken'], message: 'Isi token bot Anda' });
@@ -86,7 +114,19 @@ function formatMinutes(m: number) {
   return m > 60 ? `${Math.floor(m / 60)} jam ${m % 60} menit` : `${m} menit`;
 }
 
-function ToggleRow({ id, label, desc, checked, onChange }: { id: string; label: string; desc: string; checked: boolean; onChange: (v: boolean) => void }) {
+function ToggleRow({
+  id,
+  label,
+  desc,
+  checked,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  desc: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
       <div className="space-y-0.5">
@@ -95,6 +135,95 @@ function ToggleRow({ id, label, desc, checked, onChange }: { id: string; label: 
       </div>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
+  );
+}
+
+/** Sama dengan backend (src/mypg/settings.js calculateMypgFee) */
+function feeFor(amount: number, rules: FormValues['feeRules']) {
+  const rule = rules.filter((r) => Number.isFinite(r.min) && amount >= r.min).sort((a, b) => b.min - a.min)[0];
+  if (!rule) return 0;
+  return (rule.flat || 0) + Math.ceil(Math.round(amount * Math.round((rule.percent || 0) * 100)) / 10000);
+}
+
+function FeeRulesCard({ form }: { form: UseFormReturn<FormValues> }) {
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: 'feeRules' });
+  const rules = useWatch({ control: form.control, name: 'feeRules' });
+  const errors = form.formState.errors.feeRules;
+  const examples = [10000, 50000, 100000, 500000, 1000000];
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Biaya Admin per Transaksi</CardTitle>
+        <CardDescription>
+          Ditambahkan ke total yang dibayar pembeli dan ikut masuk ke QRIS Anda. Bila nominal memenuhi beberapa aturan, dipakai aturan
+          dengan batas nominal terbesar. Tanpa aturan = tanpa biaya.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {fields.map((field, i) => {
+          const err = errors?.[i];
+          return (
+            <div key={field.id} className="space-y-2 rounded-lg border p-3">
+              <div className="flex flex-wrap items-end gap-3">
+                <FormField label="Jika nominal ≥ (Rp)" htmlFor={`fee-min-${i}`} error={err?.min?.message}>
+                  <Input
+                    id={`fee-min-${i}`}
+                    className="w-40"
+                    type="number"
+                    min={0}
+                    {...form.register(`feeRules.${i}.min`, { valueAsNumber: true })}
+                  />
+                </FormField>
+                <FormField label="Biaya tetap (Rp)" htmlFor={`fee-flat-${i}`} error={err?.flat?.message}>
+                  <Input
+                    id={`fee-flat-${i}`}
+                    className="w-36"
+                    type="number"
+                    min={0}
+                    {...form.register(`feeRules.${i}.flat`, { valueAsNumber: true })}
+                  />
+                </FormField>
+                <FormField label="+ Persen (%)" htmlFor={`fee-percent-${i}`} error={err?.percent?.message}>
+                  <Input
+                    id={`fee-percent-${i}`}
+                    type="number"
+                    min={0}
+                    max={50}
+                    step="0.01"
+                    {...form.register(`feeRules.${i}.percent`, { valueAsNumber: true })}
+                  />
+                </FormField>
+                <Button type="button" variant="ghost" size="icon" onClick={() => remove(i)} aria-label={`Hapus aturan ${i + 1}`}>
+                  <Trash2 />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+        {errors?.message && <p className="text-xs text-destructive">{errors.message}</p>}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={fields.length >= 20}
+          onClick={() => append({ min: fields.length ? Math.max(0, ...rules.map((r) => r.min || 0)) + 100000 : 0, flat: 0, percent: 0 })}
+        >
+          <Plus /> Tambah Kondisi
+        </Button>
+        {fields.length > 0 && (
+          <div className="rounded-lg bg-muted/50 p-3 text-xs">
+            <p className="mb-1 font-medium">Contoh hasil:</p>
+            <ul className="grid gap-0.5 sm:grid-cols-2">
+              {examples.map((a) => (
+                <li key={a}>
+                  {formatCurrency(a)} → biaya {formatCurrency(feeFor(a, rules))}, dibayar {formatCurrency(a + feeFor(a, rules))}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -140,14 +269,21 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
                   onClick={() => form.setValue('expiryMinutes', p.minutes, { shouldValidate: true, shouldDirty: true })}
                   className={cn(
                     'rounded-full border px-3 py-1 text-xs font-medium transition-colors hover:bg-muted',
-                    expiry === p.minutes && 'border-primary bg-primary/10 text-primary'
+                    expiry === p.minutes && 'border-primary bg-primary/10 text-primary',
                   )}
                 >
                   {p.label}
                 </button>
               ))}
             </div>
-            <Input id="expiry" type="number" min={5} max={10080} className="max-w-48" {...form.register('expiryMinutes', { valueAsNumber: true })} />
+            <Input
+              id="expiry"
+              type="number"
+              min={5}
+              max={10080}
+              className="max-w-48"
+              {...form.register('expiryMinutes', { valueAsNumber: true })}
+            />
           </FormField>
 
           <FormField
@@ -160,10 +296,19 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
                 : `Bila ada invoice lain menunggu dengan nominal sama, total ditambah 1 - ${maxUnique} rupiah agar pembayaran bisa dibedakan.`
             }
           >
-            <Input id="max-unique" type="number" min={0} max={999} className="max-w-48" {...form.register('maxUniqueCode', { valueAsNumber: true })} />
+            <Input
+              id="max-unique"
+              type="number"
+              min={0}
+              max={999}
+              className="max-w-48"
+              {...form.register('maxUniqueCode', { valueAsNumber: true })}
+            />
           </FormField>
         </CardContent>
       </Card>
+
+      <FeeRulesCard form={form} />
 
       <Card>
         <CardHeader>
@@ -206,7 +351,12 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
           <CardDescription>Tampilan halaman bayar yang dibuka pelanggan dari paymentUrl.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <FormField label="Nama Tampilan" htmlFor="display-name" error={errors.displayName?.message} hint="Kosongkan untuk memakai nama toko.">
+          <FormField
+            label="Nama Tampilan"
+            htmlFor="display-name"
+            error={errors.displayName?.message}
+            hint="Kosongkan untuk memakai nama toko."
+          >
             <Input id="display-name" placeholder="Contoh: Toko Diamond Murah" {...form.register('displayName')} />
           </FormField>
           <FormField
@@ -228,7 +378,9 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
             <Controller
               control={form.control}
               name="telegramEnabled"
-              render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} aria-label="Aktifkan notifikasi Telegram" />}
+              render={({ field }) => (
+                <Switch checked={field.value} onCheckedChange={field.onChange} aria-label="Aktifkan notifikasi Telegram" />
+              )}
             />
           </CardAction>
         </CardHeader>
@@ -239,7 +391,10 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
               name="botMode"
               render={({ field }) => (
                 <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
-                  <Label htmlFor="bot-system" className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal has-[[data-checked]]:border-primary">
+                  <Label
+                    htmlFor="bot-system"
+                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal has-[[data-checked]]:border-primary"
+                  >
                     <RadioGroupItem id="bot-system" value="system" className="mt-0.5" />
                     <span>
                       <span className="block font-medium">Bot sistem</span>
@@ -248,7 +403,10 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
                       </span>
                     </span>
                   </Label>
-                  <Label htmlFor="bot-own" className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal has-[[data-checked]]:border-primary">
+                  <Label
+                    htmlFor="bot-own"
+                    className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal has-[[data-checked]]:border-primary"
+                  >
                     <RadioGroupItem id="bot-own" value="own" className="mt-0.5" />
                     <span>
                       <span className="block font-medium">Bot sendiri</span>
@@ -293,7 +451,11 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
               {(
                 [
                   ['tgNotifyPaid', 'Pembayaran diterima', 'Saat invoice lunas, otomatis maupun ditandai manual.'],
-                  ['tgNotifyUnmatched', 'Uang masuk tanpa invoice cocok', 'Notifikasi pembayaran masuk tapi tidak ada invoice dengan total itu, atau nominalnya ganda.'],
+                  [
+                    'tgNotifyUnmatched',
+                    'Uang masuk tanpa invoice cocok',
+                    'Notifikasi pembayaran masuk tapi tidak ada invoice dengan total itu, atau nominalnya ganda.',
+                  ],
                   ['tgNotifyExpired', 'Invoice kedaluwarsa', 'Ringkasan invoice yang lewat batas waktu tanpa dibayar.'],
                 ] as const
               ).map(([name, label, desc]) => (
@@ -318,7 +480,9 @@ function SettingsForm({ settings }: { settings: MypgSettings }) {
 
       {/* Tombol simpan menempel di bawah layar supaya tidak perlu scroll ke akhir halaman */}
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
-        <p className="mr-auto text-xs text-muted-foreground">{isDirty ? 'Ada perubahan yang belum disimpan.' : 'Semua perubahan tersimpan.'}</p>
+        <p className="mr-auto text-xs text-muted-foreground">
+          {isDirty ? 'Ada perubahan yang belum disimpan.' : 'Semua perubahan tersimpan.'}
+        </p>
         <Button type="button" variant="outline" disabled={!isDirty || mutation.isPending} onClick={() => form.reset()}>
           Batal
         </Button>
@@ -334,7 +498,10 @@ export default function MypgSettingsPage() {
   const { data, isLoading, error } = useQuery({ queryKey: ['mypg-settings'], queryFn: mypgApi.getSettings, select: (res) => res.data });
   return (
     <>
-      <PageHeader title="Pengaturan MyPG" description="Atur batas waktu invoice, kode unik, webhook, halaman pembayaran, dan notifikasi Telegram." />
+      <PageHeader
+        title="Pengaturan MyPG"
+        description="Atur batas waktu invoice, kode unik, webhook, halaman pembayaran, dan notifikasi Telegram."
+      />
       {isLoading ? (
         <Skeleton className="h-96 rounded-xl" />
       ) : error || !data ? (

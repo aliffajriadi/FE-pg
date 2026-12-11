@@ -63,6 +63,8 @@ export interface MypgOrder {
   productName: string;
   customerName: string | null;
   amount: number;
+  /** Biaya admin dari aturan biaya merchant */
+  platformFee: number;
   uniqueCode: number;
   totalAmount: number;
   paymentStatus: PaymentStatus;
@@ -87,6 +89,12 @@ export interface MypgNotification {
   store?: { id: number; name: string };
 }
 
+export interface MypgFeeRule {
+  min: number;
+  flat: number;
+  percent: number;
+}
+
 export interface MypgSettings {
   expiryMinutes: number;
   maxUniqueCode: number;
@@ -94,6 +102,8 @@ export interface MypgSettings {
   expiredWebhook: boolean;
   displayName: string | null;
   returnUrl: string | null;
+  /** Biaya admin per transaksi: aturan dengan min terbesar yang <= nominal dipakai */
+  feeRules: MypgFeeRule[];
   telegramEnabled: boolean;
   telegramChatId: string | null;
   /** Token bot sendiri tidak pernah dikirim balik, hanya penanda sudah diisi. */

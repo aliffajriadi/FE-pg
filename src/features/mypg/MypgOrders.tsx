@@ -49,8 +49,8 @@ function OrderActions({
           title="Tandai invoice ini sudah dibayar?"
           description={
             <>
-              Pastikan dana <strong>{formatCurrency(order.totalAmount)}</strong> sudah benar-benar masuk ke akun QRIS Anda.
-              Status menjadi Dibayar dan webhook payment.paid dikirim (bisa dimatikan di Pengaturan).
+              Pastikan dana <strong>{formatCurrency(order.totalAmount)}</strong> sudah benar-benar masuk ke akun QRIS Anda. Status menjadi
+              Dibayar dan webhook payment.paid dikirim (bisa dimatikan di Pengaturan).
             </>
           }
           confirmLabel="Ya, Tandai Dibayar"
@@ -171,6 +171,7 @@ export default function MypgOrders() {
                     <p className="text-lg font-bold">{formatCurrency(o.totalAmount)}</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDate(o.createdAt)}
+                      {o.platformFee > 0 && ` · +${formatCurrency(o.platformFee)} biaya admin`}
                       {o.uniqueCode > 0 && ` · +${o.uniqueCode} kode unik`}
                     </p>
                   </div>
@@ -210,6 +211,9 @@ export default function MypgOrders() {
                 <TableCell className="text-right">{formatCurrency(o.amount)}</TableCell>
                 <TableCell className="text-right font-medium">
                   {formatCurrency(o.totalAmount)}
+                  {o.platformFee > 0 && (
+                    <p className="text-xs font-normal text-muted-foreground">+{formatCurrency(o.platformFee)} biaya admin</p>
+                  )}
                   {o.uniqueCode > 0 && <p className="text-xs font-normal text-muted-foreground">+{o.uniqueCode} kode unik</p>}
                 </TableCell>
                 <TableCell>
