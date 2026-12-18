@@ -151,7 +151,7 @@ function TierCard({ stats }: { stats?: MerchantStats }) {
   );
 }
 
-function StoreInfoCard({ user, store }: { user: User; store: Store }) {
+function StoreInfoCard({ user, store, liveOff }: { user: User; store: Store; liveOff: boolean }) {
   return (
     <Card>
       <CardHeader>
@@ -165,24 +165,29 @@ function StoreInfoCard({ user, store }: { user: User; store: Store }) {
           {store.name}
           <p className="font-mono text-xs font-normal text-muted-foreground">{store.slug}</p>
         </InfoRow>
-        <InfoRow icon={Wallet} label="Biaya Penarikan">
-          {describeFeeRule(store)}
-          {store.wdMaxAmount && (
-            <p className="text-xs font-normal text-muted-foreground">Maks {formatCurrency(store.wdMaxAmount)} per transaksi</p>
-          )}
-        </InfoRow>
-        <InfoRow icon={Clock} label="Hold Saldo">
-          {store.balanceHoldHours} jam
-        </InfoRow>
-        {(user.apiKeyLimit !== undefined || user.webhookLimit !== undefined) && (
-          <InfoRow icon={KeyRound} label="Batas Integrasi">
-            <span className="flex flex-wrap gap-x-3">
-              <span>{user.apiKeyLimit ?? '-'} API Key</span>
-              <span className="flex items-center gap-1">
-                <Webhook className="size-3.5 text-muted-foreground" /> {user.webhookLimit ?? '-'} Webhook
-              </span>
-            </span>
-          </InfoRow>
+        {/* Live dimatikan (hanya MyPG): sembunyikan ketentuan saldo & integrasi Live */}
+        {!liveOff && (
+          <>
+            <InfoRow icon={Wallet} label="Biaya Penarikan">
+              {describeFeeRule(store)}
+              {store.wdMaxAmount && (
+                <p className="text-xs font-normal text-muted-foreground">Maks {formatCurrency(store.wdMaxAmount)} per transaksi</p>
+              )}
+            </InfoRow>
+            <InfoRow icon={Clock} label="Hold Saldo">
+              {store.balanceHoldHours} jam
+            </InfoRow>
+            {(user.apiKeyLimit !== undefined || user.webhookLimit !== undefined) && (
+              <InfoRow icon={KeyRound} label="Batas Integrasi">
+                <span className="flex flex-wrap gap-x-3">
+                  <span>{user.apiKeyLimit ?? '-'} API Key</span>
+                  <span className="flex items-center gap-1">
+                    <Webhook className="size-3.5 text-muted-foreground" /> {user.webhookLimit ?? '-'} Webhook
+                  </span>
+                </span>
+              </InfoRow>
+            )}
+          </>
         )}
         {store.mypgEnabled && (
           <InfoRow icon={Smartphone} label="Lisensi MyPG">
@@ -203,10 +208,13 @@ function StoreInfoCard({ user, store }: { user: User; store: Store }) {
 
 export default function MerchantAccount() {
   const { data, isLoading, error } = useMe();
+  // Sama dengan AppShell: Live dimatikan admin = merchant hanya memakai MyPG
+  const liveOff = !!data?.store?.mypgEnabled && data.store.liveEnabled === false;
   const stats = useQuery({
     queryKey: ['merchant-stats'],
     queryFn: merchantApi.getStats,
     select: (r) => r.data,
+    enabled: !!data && !liveOff,
   });
 
   return (
@@ -227,11 +235,11 @@ export default function MerchantAccount() {
         </Card>
       ) : (
         <>
-          <ProfileHero user={data.user} store={data.store} stats={stats.data} />
+          <ProfileHero user={data.user} store={data.store} stats={liveOff ? undefined : stats.data} />
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <div className="space-y-4">
-              {stats.isError ? null : <TierCard stats={stats.data} />}
-              {data.store && <StoreInfoCard user={data.user} store={data.store} />}
+              {stats.isError || liveOff ? null : <TierCard stats={stats.data} />}
+              {data.store && <StoreInfoCard user={data.user} store={data.store} liveOff={liveOff} />}
             </div>
             <div className="space-y-4">
               <ProfileCard />

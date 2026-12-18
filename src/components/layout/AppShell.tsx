@@ -218,7 +218,7 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
       <UserAvatar name={user?.name} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{user?.name ?? '...'}</span>
-        {merchantTier ? (
+        {merchantTier && !liveOff ? (
           <TierBadge tier={merchantTier} className="mt-0.5 px-2 py-0 text-[11px]" />
         ) : (
           <span className="block truncate text-xs text-muted-foreground">{ROLE_LABEL[role]}</span>
