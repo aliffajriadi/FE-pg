@@ -63,6 +63,25 @@ export type AdminStore = Store & {
   dailyTxUsed: number;
 };
 
+export interface MypgStats {
+  totalOrders: number;
+  paidOrders: number;
+  /** Uang yang dibayar pembeli, termasuk biaya admin & kode unik */
+  totalVolume: number;
+  /** Nominal pesanan saja */
+  totalAmount: number;
+}
+
+export interface MypgTopStore {
+  id: number;
+  name: string;
+  mypgActiveUntil: string;
+  paidOrders: number;
+  totalVolume: number;
+  /** limit null = tanpa batas */
+  quota: { limit: number | null; used: number; remaining: number | null };
+}
+
 export interface AdminMypgMerchant {
   id: number;
   name: string;
@@ -485,6 +504,9 @@ export const adminApi = {
   updateStoreMypg: (id: number, enabled: boolean) => fetchApi<Msg>(`/admin/stores/${id}/mypg`, json('PATCH', { enabled })),
   updateAllStoresAccess: (field: 'live' | 'mypg', enabled: boolean) =>
     fetchApi<Msg>(`/admin/stores-access/${field}`, json('PATCH', { enabled })),
+  getMypgOverview: (params: { startDate?: string; endDate?: string }) =>
+    fetchApi<ApiResponse<{ allTime: MypgStats; range: MypgStats }>>(`/admin/mypg/overview${toQuery({ ...params })}`),
+  getMypgTopStores: () => fetchApi<ApiResponse<MypgTopStore[]>>('/admin/mypg/top-stores'),
   getMypgMerchants: () => fetchApi<ApiResponse<AdminMypgMerchant[]>>('/admin/mypg/merchants'),
   getMypgAppConfig: () =>
     fetchApi<

@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   AppWindow,
   Banknote,
+  ChartColumn,
   FolderPlus,
   Code2,
   BookOpen,
@@ -76,6 +77,7 @@ interface NavItem {
 
 const ADMIN_NAV: NavItem[] = [
   { href: '/admin', label: 'Ikhtisar', icon: LayoutDashboard },
+  { href: '/admin/mypg/overview', label: 'Ikhtisar MyPG', icon: ChartColumn },
   { href: '/admin/users', label: 'Pengguna', icon: Users },
   { href: '/admin/stores', label: 'Toko / Merchant', icon: Store },
   { href: '/admin/tracking', label: 'Tracking Transaksi', icon: Trophy },
