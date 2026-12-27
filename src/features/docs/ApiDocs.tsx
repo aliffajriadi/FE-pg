@@ -157,7 +157,7 @@ export default function ApiDocs({ variant = 'live' }: { variant?: 'live' | 'mypg
           <Section
             id="detection"
             title="Cara Deteksi Pembayaran"
-            desc="MyPG tidak memakai penyedia pembayaran pihak ketiga. Pembayaran dikenali dari notifikasi di HP Anda."
+            desc="Berlaku untuk QRIS sendiri: pembayaran dikenali dari notifikasi di HP Anda. Bila memakai payment gateway, status dicek langsung ke gateway."
           >
             <SimpleTable
               head={['Komponen', 'Keterangan']}

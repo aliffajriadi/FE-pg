@@ -274,6 +274,10 @@ export interface PublicInvoice {
   paymentNumber: string | null;
   expiredAt: string | null;
   paidAt: string | null;
+  /** MyPG: "link" = dibayar lewat payment_link (Saweria) dengan payment_code di pesan donasi. */
+  payment_type?: 'qris' | 'link';
+  payment_link?: string | null;
+  payment_code?: string | null;
   /** MyPG: tombol "Kembali ke toko" setelah lunas (diatur merchant). */
   returnUrl?: string | null;
 }

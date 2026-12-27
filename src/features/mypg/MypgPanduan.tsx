@@ -11,7 +11,6 @@ import {
   Lightbulb,
   QrCode,
   Settings,
-  ShoppingBag,
   Smartphone,
   Sparkles,
   TriangleAlert,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { ProviderLogo } from './ProviderLogo';
 
 type Node = React.ReactNode;
 
@@ -58,12 +58,12 @@ function Note({ tone = 'tip', children }: { tone?: 'tip' | 'warn'; children: Nod
   );
 }
 
-function Section({ id, icon: Icon, title, desc, children }: { id: string; icon: LucideIcon; title: string; desc: string; children: Node }) {
+function Section({ id, icon: Icon, title, desc, children }: { id: string; icon?: LucideIcon; title: Node; desc: string; children: Node }) {
   return (
     <Card id={id} className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
-          <Icon className="size-5 text-primary" /> {title}
+          {Icon && <Icon className="size-5 text-primary" />} {title}
         </CardTitle>
         <CardDescription>{desc}</CardDescription>
       </CardHeader>
@@ -227,7 +227,7 @@ export default function MypgPanduan() {
         <div className="grid gap-3 sm:grid-cols-2">
           <a href="#shopee" className="rounded-lg border p-3 transition-colors hover:border-primary">
             <p className="flex items-center gap-2 font-medium">
-              <ShoppingBag className="size-4 text-primary" /> Shopee Otomatis
+              <ProviderLogo provider="SHOPEEPAY" /> Shopee Otomatis
             </p>
             <p className="mt-1 text-xs text-muted-foreground">Tidak perlu HP menyala. Server yang mengecek. Khusus QRIS ShopeePay.</p>
           </a>
@@ -329,17 +329,21 @@ export default function MypgPanduan() {
             </>,
             <>
               Klik <b>Unggah Gambar QRIS</b> dan pilih gambarnya. Sistem membaca gambar itu sendiri. (Kalau kamu punya teks QRIS yang
-              diawali <Code>000201</Code>, bisa juga ditempel manual.)
+              diawali <Code>000201</Code>, ganti pilihannya ke <b>Isi teks QRIS sendiri</b>.)
             </>,
             <>
-              Isi <b>Nama</b> (bebas, misal &ldquo;ShopeePay Toko Utama&rdquo;) dan pilih <b>Aplikasi Penerima</b> yang benar: DANA Bisnis, ShopeePay,
-              atau GoPay.
+              Kalau dikenali, QRIS langsung tersimpan. Kalau tidak, isi <b>Nama</b> (bebas, misal &ldquo;ShopeePay Toko Utama&rdquo;) dan pilih{' '}
+              <b>Aplikasi Penerima</b> yang benar: DANA Bisnis, ShopeePay, atau GoPay, lalu klik <b>Simpan QRIS</b>.
             </>,
             <>
-              Simpan. QRIS yang bertanda <b>Dipakai</b> adalah yang muncul di tagihan baru.
+              QRIS yang bertanda <b>Dipakai</b> adalah yang muncul di tagihan baru.
             </>,
           ]}
         />
+        <Note tone="warn">
+          Tidak punya QRIS sendiri? Buka tab <b>Payment Gateway</b> di halaman Perangkat &amp; QRIS, klik <b>Pilih Gateway</b>, pilih
+          Pixpayz, PGLeRoi, atau Saweria, tempel <b>API Key</b> kamu, lalu pasang <b>URL Webhook</b> yang muncul di akun gateway itu. Untuk Saweria, isi link dan <b>Streaming Key</b>; pembeli menulis kode invoice di pesan donasi. Cara ini tidak butuh HP.
+        </Note>
         <Note tone="warn">
           Mau pakai <b>Shopee Otomatis</b>? QRIS yang bertanda <b>Dipakai</b> harus yang <b>ShopeePay</b>. Kalau yang dipakai DANA/GoPay,
           robot Shopee tidak akan mengecek.
@@ -348,8 +352,11 @@ export default function MypgPanduan() {
 
       <Section
         id="shopee"
-        icon={ShoppingBag}
-        title="Langkah 3a: Shopee Otomatis (tanpa HP)"
+        title={
+          <>
+            <ProviderLogo provider="SHOPEEPAY" /> Langkah 3a: Shopee Otomatis (tanpa HP)
+          </>
+        }
         desc="Cara paling santai. Server kami yang mengecek akun ShopeePay kamu, jadi HP boleh mati."
       >
         <p className="text-sm leading-relaxed">

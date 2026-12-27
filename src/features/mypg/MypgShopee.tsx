@@ -15,6 +15,7 @@ import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { ConfirmAction } from '@/components/shared/ConfirmAction';
 import { ToneBadge } from '@/components/shared/StatusBadge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ProviderLogo } from './ProviderLogo';
 
 type Step = 'device' | 'phone' | 'otp' | 'merchant' | 'store';
 
@@ -166,7 +167,9 @@ export function ShopeeAutoSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Shopee Otomatis (tanpa HP)</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ProviderLogo provider="SHOPEEPAY" /> Shopee Otomatis (tanpa HP)
+        </CardTitle>
         <CardDescription>
           Server memantau transaksi ShopeePay akun Anda, jadi pembayaran terdeteksi tanpa HP. Berlaku untuk QRIS ShopeePay; invoice
           kedaluwarsa dalam 5 menit.{' '}

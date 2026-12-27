@@ -56,8 +56,8 @@ export function CreateMypgOrderDialog() {
             <DialogTitle>{created ? 'Invoice MyPG dibuat' : 'Buat Invoice MyPG'}</DialogTitle>
             <DialogDescription>
               {created
-                ? 'Bagikan link pembayaran ke pelanggan. Status berubah otomatis saat notifikasi masuk di HP Anda.'
-                : 'Pelanggan membayar ke QRIS aktif Anda. Total bisa bertambah beberapa rupiah (kode unik) agar pembayaran dikenali.'}
+                ? 'Bagikan link pembayaran ke pelanggan. Status berubah otomatis setelah pembayaran terdeteksi.'
+                : 'Pelanggan membayar lewat sumber pembayaran yang sedang dipakai. Total bisa bertambah beberapa rupiah (kode unik) agar pembayaran dikenali.'}
             </DialogDescription>
           </DialogHeader>
           {created ? (

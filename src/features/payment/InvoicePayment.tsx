@@ -1,13 +1,20 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Loader2, QrCode, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, Loader2, QrCode, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { paymentApi } from '@/lib/api/support';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { CopyField } from '@/components/shared/CopyField';
 import { ToneBadge } from '@/components/shared/StatusBadge';
 
 const INACTIVE = ['EXPIRED', 'CANCELLED', 'FAILED', 'REFUNDED'];
+
+const LINK_STEPS = [
+  'Salin kode pembayaran, lalu klik Bayar di Saweria',
+  'Isi nominal sesuai total, dan tempel kode di kolom pesan',
+  'Selesaikan pembayaran, lalu kembali ke halaman ini',
+];
 
 const STEPS = [
   'Buka aplikasi DANA, OVO, GoPay, ShopeePay, atau Mobile Banking',
@@ -60,12 +67,30 @@ export default function InvoicePayment({ invoiceCode, source = 'live' }: { invoi
   const isPaid = invoice.paymentStatus === 'PAID';
   const isInactive = INACTIVE.includes(invoice.paymentStatus);
   const isPending = !isPaid && !isInactive;
+  const payLink = isPending && invoice.payment_type === 'link' && invoice.payment_code ? invoice.payment_link : null;
 
   return (
     <div className={`${shell} grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]`}>
       {/* Kiri: QRIS / status */}
       <div className="relative flex flex-col items-center justify-center gap-5 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-8 md:border-r">
-        {isPending && invoice.paymentNumber ? (
+        {payLink ? (
+          <div className="w-full max-w-xs space-y-4">
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold">1. Kode untuk kolom pesan</p>
+              <p className="rounded-xl border-2 border-dashed border-primary/40 bg-background py-3 text-center font-mono text-2xl font-bold tracking-widest text-primary">
+                {invoice.payment_code}
+              </p>
+              <CopyField value={invoice.payment_code!} />
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold">2. Nominal donasi</p>
+              <CopyField value={String(invoice.totalAmount)} />
+            </div>
+            <a href={payLink} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: 'lg', className: 'w-full' })}>
+              <ExternalLink /> Bayar di Saweria
+            </a>
+          </div>
+        ) : isPending && invoice.paymentNumber ? (
           <>
             <div className="flex items-center gap-2 text-sm font-semibold text-primary">
               <QrCode className="size-4" /> Scan untuk membayar
@@ -141,10 +166,10 @@ export default function InvoicePayment({ invoiceCode, source = 'live' }: { invoi
           )}
         </div>
 
-        {isPending && invoice.paymentNumber && (
+        {isPending && (payLink || invoice.paymentNumber) && (
           <>
             <ol className="space-y-2.5">
-              {STEPS.map((step, i) => (
+              {(payLink ? LINK_STEPS : STEPS).map((step, i) => (
                 <li key={step} className="flex items-start gap-3 text-sm text-muted-foreground">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                     {i + 1}
@@ -154,7 +179,10 @@ export default function InvoicePayment({ invoiceCode, source = 'live' }: { invoi
               ))}
             </ol>
             <p className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
-              <strong>Penting:</strong> bayar tepat sesuai nominal hingga 3 digit terakhir agar pembayaran terdeteksi otomatis.
+              <strong>Penting:</strong>{' '}
+              {payLink
+                ? 'tanpa kode di kolom pesan, pembayaran tidak terdeteksi otomatis. Jangan mengurangi nominal.'
+                : 'bayar tepat sesuai nominal hingga 3 digit terakhir agar pembayaran terdeteksi otomatis.'}
             </p>
           </>
         )}

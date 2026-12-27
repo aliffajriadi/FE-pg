@@ -16,32 +16,39 @@ import {
   Wallet,
 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
-import { MYPG_PROVIDER_LABEL, mypgApi, type MypgSummary } from '@/lib/api/mypg';
+import { MYPG_SOURCE_LABEL, isGatewaySource, mypgApi, type MypgSummary } from '@/lib/api/mypg';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { CreateMypgOrderDialog } from './CreateMypgOrderDialog';
+import { MypgSourceOnboarding } from './MypgSourceOnboarding';
 
 const chartConfig = { totalAmount: { label: 'Penjualan', color: 'var(--chart-5)' } } satisfies ChartConfig;
 
 function SetupChecklist({
   licensed,
   hasQris,
+  needsDevice,
   hasDevice,
   online,
 }: {
   licensed: boolean;
   hasQris: boolean;
+  needsDevice: boolean;
   hasDevice: boolean;
   online: boolean;
 }) {
   const items = [
     { done: licensed, label: 'Aktifkan lisensi MyPG', href: '/dashboard/mypg/billing' },
-    { done: hasQris, label: 'Tambahkan QRIS milik Anda', href: '/dashboard/mypg/devices' },
-    { done: hasDevice, label: 'Daftarkan HP & pasang APK', href: '/dashboard/mypg/devices' },
-    { done: online, label: 'Pastikan HP online', href: '/dashboard/mypg/devices' },
+    { done: hasQris, label: 'Tambahkan QRIS atau payment gateway', href: '/dashboard/mypg/devices' },
+    ...(needsDevice
+      ? [
+          { done: hasDevice, label: 'Daftarkan HP & pasang APK', href: '/dashboard/mypg/devices' },
+          { done: online, label: 'Pastikan HP online', href: '/dashboard/mypg/devices' },
+        ]
+      : []),
   ];
   const doneCount = items.filter((i) => i.done).length;
   if (doneCount === items.length) return null;
@@ -59,7 +66,7 @@ function SetupChecklist({
         <div className="h-1.5 overflow-hidden rounded-full bg-amber-500/15">
           <div className="h-full rounded-full bg-amber-500" style={{ width: `${(doneCount / items.length) * 100}%` }} />
         </div>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className={`grid gap-2 sm:grid-cols-2 ${needsDevice ? 'lg:grid-cols-4' : ''}`}>
           {items.map((item) =>
             item.done ? (
               <li key={item.label} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-sm text-muted-foreground">
@@ -204,10 +211,19 @@ export default function MypgOverview() {
     refetchInterval: 30_000,
   });
   const onlineCount = data?.devices.filter((d) => d.isActive && d.isOnline).length ?? 0;
+  const source = data?.activeQris?.provider;
+  const viaGateway = isGatewaySource(source);
+  // Gateway dan Shopee Otomatis dipantau server, jadi HP hanya wajib untuk QRIS sendiri lainnya
+  const needsDevice = !viaGateway && !(source === 'SHOPEEPAY' && shopee?.status === 'CONNECTED');
 
   return (
     <>
-      <PageHeader title="Beranda MyPG" description="Pembayaran masuk langsung ke QRIS Anda sendiri.">
+      <MypgSourceOnboarding />
+      <PageHeader title="Beranda MyPG" description={
+          source && viaGateway
+            ? `Pembayaran diproses lewat akun ${MYPG_SOURCE_LABEL[source]} Anda.`
+            : 'Pembayaran masuk langsung ke QRIS Anda sendiri.'
+        }>
         <Link href="/dashboard/mypg/panduan" className={buttonVariants({ variant: 'outline' })}>
           <GraduationCap /> Panduan Pemula
         </Link>
@@ -225,6 +241,7 @@ export default function MypgOverview() {
           <SetupChecklist
             licensed={data.licenseActive}
             hasQris={!!data.activeQris}
+            needsDevice={needsDevice}
             hasDevice={data.devices.length > 0}
             online={onlineCount > 0}
           />
@@ -251,18 +268,22 @@ export default function MypgOverview() {
             <Stat icon={Clock} label="Menunggu Bayar" value={formatCurrency(data.pendingAmount)} hint={`${data.pendingCount} invoice`} />
             <Stat
               icon={QrCode}
-              label="QRIS Aktif"
+              label={viaGateway ? 'Gateway Aktif' : 'QRIS Aktif'}
               value={data.activeQris?.name ?? 'Belum ada'}
-              hint={data.activeQris ? MYPG_PROVIDER_LABEL[data.activeQris.provider] : 'Tambahkan QRIS'}
+              hint={data.activeQris ? MYPG_SOURCE_LABEL[data.activeQris.provider] : 'Tambahkan QRIS'}
               tone={data.activeQris ? undefined : 'bad'}
             />
-            <Stat
-              icon={Smartphone}
-              label="HP Online"
-              value={`${onlineCount} dari ${data.devices.length}`}
-              hint={onlineCount ? 'Siap menerima pembayaran' : 'Tidak ada HP online'}
-              tone={onlineCount ? 'good' : 'bad'}
-            />
+            {needsDevice ? (
+              <Stat
+                icon={Smartphone}
+                label="HP Online"
+                value={`${onlineCount} dari ${data.devices.length}`}
+                hint={onlineCount ? 'Siap menerima pembayaran' : 'Tidak ada HP online'}
+                tone={onlineCount ? 'good' : 'bad'}
+              />
+            ) : (
+              <Stat icon={CheckCircle2} label="Deteksi Pembayaran" value="Otomatis" hint="Tanpa HP" tone="good" />
+            )}
           </div>
 
           <Card>

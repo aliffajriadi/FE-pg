@@ -1,6 +1,6 @@
 import { fetchApi, fetchBlob, toQuery } from './client';
 import type { MerchantTier, TierBasis } from './merchant';
-import type { MypgNotification, MypgOrder, MypgProvider } from './mypg';
+import type { MypgNotification, MypgOrder, MypgProvider, MypgQrisSource } from './mypg';
 import type { BalanceLogParams, DailyRecap, SubadminBalanceLog, SubadminBalanceSummary } from './subadmin';
 import type {
   AdminLog,
@@ -88,7 +88,7 @@ export interface AdminMypgMerchant {
   status: string;
   mypgActiveUntil: string | null;
   user: { name: string; email: string };
-  activeQris: { name: string; provider: MypgProvider } | null;
+  activeQris: { name: string; provider: MypgQrisSource } | null;
   deviceCount: number;
   onlineDevices: number;
   lastNotificationAt: string | null;

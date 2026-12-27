@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminApi, type AdminMypgOrder } from '@/lib/api/admin';
-import { MYPG_PROVIDER_LABEL, type MypgNotificationStatus } from '@/lib/api/mypg';
+import { MYPG_SOURCE_LABEL, type MypgNotificationStatus } from '@/lib/api/mypg';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Eye, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -134,7 +134,7 @@ function MerchantsTab({ onView }: { onView: (tab: 'orders' | 'notifications', st
                 {m.activeQris ? (
                   <>
                     <p className="text-sm">{m.activeQris.name}</p>
-                    <p className="text-xs text-muted-foreground">{MYPG_PROVIDER_LABEL[m.activeQris.provider]}</p>
+                    <p className="text-xs text-muted-foreground">{MYPG_SOURCE_LABEL[m.activeQris.provider]}</p>
                   </>
                 ) : (
                   <ToneBadge tone="warning">Belum ada</ToneBadge>

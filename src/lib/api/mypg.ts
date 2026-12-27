@@ -17,11 +17,19 @@ type Msg = ApiResponse<unknown>;
 export type MypgProvider = 'DANA' | 'SHOPEEPAY' | 'GOPAY';
 export const MYPG_PROVIDER_LABEL: Record<MypgProvider, string> = { DANA: 'DANA Bisnis', SHOPEEPAY: 'ShopeePay', GOPAY: 'GoPay' };
 
+/** Sumber QRIS: aplikasi penerima milik merchant, atau payment gateway yang membuat QRIS per invoice */
+export type MypgGateway = 'PIXPAYZ' | 'PGLEROI' | 'SAWERIA';
+export type MypgQrisSource = MypgProvider | MypgGateway;
+export const MYPG_SOURCE_LABEL: Record<MypgQrisSource, string> = { ...MYPG_PROVIDER_LABEL, PIXPAYZ: 'Pixpayz', PGLEROI: 'PGLeRoi', SAWERIA: 'Saweria' };
+export const isGatewaySource = (source?: MypgQrisSource) => !!source && !(source in MYPG_PROVIDER_LABEL);
+
 export interface MypgQris {
   id: number;
   name: string;
-  provider: MypgProvider;
+  provider: MypgQrisSource;
   qrisString: string;
+  /** Token di URL webhook payment gateway */
+  gatewayToken: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -81,7 +89,7 @@ export interface MypgNotification {
   deviceId: number | null;
   app: string | null;
   text: string;
-  provider: MypgProvider | null;
+  provider: MypgQrisSource | null;
   amount: number | null;
   status: MypgNotificationStatus;
   message: string | null;
@@ -142,7 +150,7 @@ export interface MypgSummary {
   todayVolume: number;
   pendingCount: number;
   pendingAmount: number;
-  activeQris: { id: number; name: string; provider: MypgProvider } | null;
+  activeQris: { id: number; name: string; provider: MypgQrisSource } | null;
   licenseActive: boolean;
   activeUntil: string | null;
   daysLeft: number;
@@ -182,6 +190,7 @@ export const mypgApi = {
   getQris: () => fetchApi<ApiResponse<MypgQris[]>>(`${P}/qris`),
   createQris: (body: { name: string; provider: MypgProvider; qrisString: string }) =>
     fetchApi<ApiResponse<MypgQris>>(`${P}/qris`, json('POST', body)),
+  connectGateway: (body: { provider: MypgGateway; apiKey: string; link?: string }) => fetchApi<ApiResponse<MypgQris>>(`${P}/qris/gateway`, json('POST', body)),
   activateQris: (id: number) => fetchApi<Msg>(`${P}/qris/${id}/activate`, json('PATCH')),
   deleteQris: (id: number) => fetchApi<Msg>(`${P}/qris/${id}`, json('DELETE')),
 
