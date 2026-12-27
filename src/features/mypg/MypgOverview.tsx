@@ -171,7 +171,7 @@ function LicenseCard({ data }: { data: MypgSummary }) {
                 <div className={`h-full rounded-full transition-all ${quotaTone}`} style={{ width: `${percent}%` }} />
               </div>
               <p className="text-xs text-muted-foreground">
-                {formatCurrency(quota.used)} dari {formatCurrency(quota.limit)} terpakai ({Math.round(percent)}%)
+                {formatCurrency(quota.used)} dari {formatCurrency(quota.limit)} terpakai ({Math.round(percent)}%), termasuk biaya admin
               </p>
             </>
           )}

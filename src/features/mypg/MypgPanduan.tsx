@@ -313,7 +313,7 @@ export default function MypgPanduan() {
         </Note>
         <Note tone="warn">
           Kalau lisensi habis, tagihan <b>baru</b> ditolak. Tagihan lama yang sudah dibuat tetap dicek. Tempat latihan (Sandbox) tetap
-          gratis. Beberapa lisensi juga punya <b>kuota</b> (batas total rupiah); sisanya bisa dilihat di Beranda.
+          gratis. Beberapa lisensi juga punya <b>kuota</b> (batas total rupiah, termasuk biaya admin); sisanya bisa dilihat di Beranda.
         </Note>
       </Section>
 
@@ -342,7 +342,7 @@ export default function MypgPanduan() {
         />
         <Note tone="warn">
           Tidak punya QRIS sendiri? Buka tab <b>Payment Gateway</b> di halaman Perangkat &amp; QRIS, klik <b>Pilih Gateway</b>, pilih
-          Pixpayz, PGLeRoi, atau Saweria, tempel <b>API Key</b> kamu, lalu pasang <b>URL Webhook</b> yang muncul di akun gateway itu. Untuk Saweria, isi link dan <b>Streaming Key</b>; pembeli menulis kode invoice di pesan donasi. Cara ini tidak butuh HP.
+          Pixpayz, PGLeRoi, atau Saweria, tempel <b>API Key</b> kamu, lalu pasang <b>URL Webhook</b> yang muncul di akun gateway itu. Untuk Saweria, cukup isi link (<b>Streaming Key</b> opsional); pembeli menulis kode invoice di pesan donasi. Cara ini tidak butuh HP.
         </Note>
         <Note tone="warn">
           Mau pakai <b>Shopee Otomatis</b>? QRIS yang bertanda <b>Dipakai</b> harus yang <b>ShopeePay</b>. Kalau yang dipakai DANA/GoPay,

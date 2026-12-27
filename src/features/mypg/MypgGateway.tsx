@@ -24,7 +24,7 @@ interface Gateway {
   desc: string;
   keyLabel?: string;
   keyHint: string;
-  /** Dibayar lewat link halaman merchant, bukan QRIS */
+  /** Dibayar lewat link halaman merchant, bukan QRIS. Key-nya opsional */
   needsLink?: boolean;
 }
 export const GATEWAYS: Gateway[] = [
@@ -44,8 +44,8 @@ export const GATEWAYS: Gateway[] = [
     provider: 'SAWERIA',
     name: 'Saweria',
     desc: 'Tanpa QRIS: pembeli membayar di halaman Saweria Anda dan menulis kode invoice di pesan donasi.',
-    keyLabel: 'Streaming Key Saweria',
-    keyHint: 'Dari akun Saweria Anda, untuk memastikan webhook asli. Disimpan terenkripsi.',
+    keyLabel: 'Streaming Key Saweria (opsional)',
+    keyHint: 'Boleh dikosongkan. Bila diisi (kodenya saja, bukan URL), donasi palsu ditolak. Bila kosong, jangan bagikan URL Webhook ke siapa pun.',
     needsLink: true,
   },
 ];
@@ -75,7 +75,7 @@ function ConnectForm({ gateway, onBack, onDone }: { gateway: Gateway; onBack: ()
         <Button type="button" variant="outline" onClick={onBack} disabled={connect.isPending}>
           <ArrowLeft /> Kembali
         </Button>
-        <Button type="submit" disabled={connect.isPending || !apiKey.trim() || (gateway.needsLink && !link.trim())}>
+        <Button type="submit" disabled={connect.isPending || !(gateway.needsLink ? link : apiKey).trim()}>
           {connect.isPending ? 'Memeriksa...' : 'Hubungkan'}
         </Button>
       </DialogFooter>
