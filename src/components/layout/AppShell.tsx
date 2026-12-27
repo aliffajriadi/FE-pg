@@ -153,7 +153,7 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
-  const { data: me } = useMe();
+  const { data: me, isLoading: meLoading } = useMe();
   const logout = useLogout();
   const [skipPhone, skipPhoneForSession] = usePhoneSkip();
   const isAdmin = role === 'ADMIN';
@@ -191,6 +191,8 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
   useEffect(() => {
     if (liveOff && liveOnlyPath) router.replace('/dashboard/mypg');
   }, [liveOff, liveOnlyPath, router]);
+  // Jangan tampilkan menu & isi Live sebelum akses toko diketahui, atau selama dialihkan ke MyPG
+  const hideLive = isMerchant && liveOnlyPath && (meLoading || liveOff);
   // Halaman profil dipakai bersama Live & MyPG: sidebar tetap menampilkan panel terakhir yang dibuka
   const accountHref = isMerchant ? '/dashboard/account' : '/subadmin/account';
   const onAccountPage = !isAdmin && pathname.startsWith(accountHref);
@@ -198,7 +200,7 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
   const currentPanel = onAccountPage ? null : pathname.startsWith('/dashboard/mypg') ? 'mypg' : 'live';
   if (currentPanel && currentPanel !== lastPanel) setLastPanel(currentPanel);
   const inMypg = isMerchant && (liveOff || (currentPanel ?? lastPanel) === 'mypg');
-  const navItems = (isAdmin ? ADMIN_NAV : !isMerchant ? SUBADMIN_NAV : inMypg ? MYPG_NAV : MERCHANT_NAV).map((item) =>
+  const navItems = (isAdmin ? ADMIN_NAV : !isMerchant ? SUBADMIN_NAV : inMypg ? MYPG_NAV : meLoading ? [] : MERCHANT_NAV).map((item) =>
     item.href === '/admin/support' || item.href === '/subadmin/support'
       ? { ...item, badge: openTickets }
       : item.href === '/subadmin/withdrawals'
@@ -239,7 +241,7 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {(hasMypg || inMypg) && !liveOff && (
+        {hasMypg && !liveOff && (
           <div className="mb-2 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm font-medium" role="tablist" aria-label="Pilih panel">
             {[
               { href: '/dashboard', label: 'Live', icon: Store, active: !inMypg },
@@ -370,7 +372,9 @@ export function AppShell({ role, children }: { role: UserRole; children: React.R
         </header>
         <main className="flex-1 overflow-y-auto p-4 md:p-8">
           <div className="mx-auto max-w-7xl space-y-6">
-            {isMerchant && user?.profileCompleted === false ? (
+            {hideLive ? (
+              <p className="py-20 text-center text-muted-foreground">Memuat...</p>
+            ) : isMerchant && user?.profileCompleted === false ? (
               <CompleteProfileForm phone={user.phone} />
             ) : user?.phone === null && !(role === 'ADMIN' && skipPhone) && !(isMerchant && me?.store?.waOptional) ? (
               <LinkWhatsAppGate role={role} onSkip={skipPhoneForSession} />

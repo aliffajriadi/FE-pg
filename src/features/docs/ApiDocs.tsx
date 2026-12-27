@@ -6,6 +6,8 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Logo } from '@/components/shared/Logo';
 import { HTTP_CODES, LIVE_DOCS, VERIFY_NODE, VERIFY_PHP, type DocsVariant } from './content';
 import { MYPG_DOCS } from './content-mypg';
+import { CopyForAi } from './CopyForAi';
+import { docsMarkdown } from './markdown';
 
 const navFor = (docs: DocsVariant, mypg: boolean) => [
   {
@@ -116,7 +118,7 @@ export default function ApiDocs({ variant = 'live' }: { variant?: 'live' | 'mypg
   const pk = docs.keyPrefix;
 
   return (
-    <div className="mx-auto flex max-w-7xl gap-10 px-4 py-8 md:px-8">
+    <div className="mx-auto flex w-full max-w-7xl gap-10 px-4 py-8 md:px-8">
       <aside className="sticky top-8 hidden h-[calc(100vh-4rem)] w-56 shrink-0 space-y-6 overflow-y-auto lg:block">
         <div>
           <Logo />
@@ -143,6 +145,7 @@ export default function ApiDocs({ variant = 'live' }: { variant?: 'live' | 'mypg
             </div>
             <ThemeToggle />
           </div>
+          <CopyForAi markdown={docsMarkdown(variant)} href={mypg ? '/docs/mypg.md' : '/docs.md'} />
           <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 p-3 text-sm">
             <span className="text-muted-foreground">Base URL</span>
             <code className="font-mono font-semibold break-all">{baseUrl}</code>

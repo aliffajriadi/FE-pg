@@ -16,7 +16,7 @@ const ENDPOINT_NOTES: Record<string, Partial<Endpoint>> = {
   },
   'sync-invoice': {
     summary: 'Ambil status terbaru invoice',
-    note: 'Status invoice MyPG diperbarui otomatis saat notifikasi pembayaran masuk di HP Anda. Untuk invoice payment gateway, endpoint ini mengecek status ke gateway lebih dulu. Endpoint ini mengembalikan status terkini (tersedia agar kompatibel dengan API live).',
+    note: 'Status invoice MyPG diperbarui otomatis saat notifikasi pembayaran masuk di HP Anda. Untuk invoice payment gateway, endpoint ini mengecek status ke gateway lebih dulu. Endpoint ini mengembalikan status terkini.',
   },
 };
 
@@ -74,7 +74,7 @@ export const MYPG_DOCS: DocsVariant = {
   projectsDesc:
     'Proyek MyPG dibuat langsung dari Panel MyPG tanpa pengajuan. Buat satu proyek untuk tiap aplikasi atau bot; notifikasi hanya dikirim ke webhook di proyek yang sama dengan API Key yang dipakai.',
   projectsNote:
-    'API Key MyPG (mp_...) hanya berlaku di /api/mypg/v1, dan API Key live (pk_...) tidak berlaku di MyPG. Data, webhook, dan riwayatnya sepenuhnya terpisah.',
+    'API Key MyPG (diawali mp_) hanya berlaku di /api/mypg/v1.',
   sandboxWhere: 'Buat API Key sandbox di Panel MyPG (menu Sandbox).',
   sandboxRows: [
     ['Pembayaran', 'QRIS milik Anda, terdeteksi dari notifikasi HP', 'Halaman bayar palsu, tidak bisa dibayar'],
