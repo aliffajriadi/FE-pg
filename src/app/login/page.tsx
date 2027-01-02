@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LoginForm from '@/features/auth/components/LoginForm';
 import { AuthHeading } from '@/features/auth/components/AuthHeading';
+import { FormPattern } from '@/features/auth/components/FormPattern';
 import RegisterWa from '@/features/auth/components/RegisterWa';
 import { authPath } from '@/lib/session';
 import { Logo } from '@/components/shared/Logo';
@@ -39,28 +40,6 @@ function BrandPattern() {
         <rect x="25" y="25" width="90" height="90" rx="14" strokeWidth="1.5" />
         <rect x="45" y="45" width="50" height="50" rx="8" strokeWidth="1.5" />
       </svg>
-    </div>
-  );
-}
-
-/** Motif sisi form: cahaya lembut dan grid tipis, mengikuti warna tema (terang/gelap). */
-function FormPattern() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* Cahaya latar */}
-      <div className="absolute -bottom-48 -left-48 size-[32rem] rounded-full bg-primary/10 blur-3xl" />
-
-      {/* Grid tipis, memudar dari pojok kanan atas */}
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-          maskImage: 'radial-gradient(ellipse at 100% 0%, black 5%, transparent 55%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at 100% 0%, black 5%, transparent 55%)',
-        }}
-      />
     </div>
   );
 }
