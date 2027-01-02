@@ -236,7 +236,7 @@ function EditorForm({ app, stats }: { app: ExternalApp | null; stats?: ExternalA
             <CardHeader>
               <CardTitle>Masuk dengan Autoko</CardTitle>
               <CardDescription>
-                Merchant bisa masuk ke software web ini memakai akun Autoko. Kosongkan alamat callback untuk mematikan.{' '}
+                Semua akun (merchant, sub admin, admin) bisa masuk ke software web ini memakai akun Autoko. Kosongkan alamat callback untuk mematikan.{' '}
                 <a href="/docs/login" target="_blank" rel="noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
                   Lihat dokumentasi
                 </a>

@@ -115,7 +115,7 @@ exit;`;
 
 export const LOGIN_DOCS = {
   title: 'Masuk dengan Autoko',
-  tagline: 'Pakai akun merchant Autoko untuk login di website lain, tanpa daftar ulang.',
+  tagline: 'Pakai akun Autoko untuk login di website lain, tanpa daftar ulang.',
   sections: [
     {
       id: 'rules',
@@ -216,7 +216,7 @@ export const LOGIN_DOCS = {
         rows: [
           ['400', 'Code salah, sudah dipakai, atau lewat 1 menit. Minta user mengulang login'],
           ['401', 'client_secret salah'],
-          ['403', 'Akun user nonaktif atau bukan akun merchant'],
+          ['403', 'Akun user nonaktif'],
           ['404', 'client_id salah, aplikasi nonaktif, atau callback/secret belum diisi'],
           ['429', 'Lebih dari 300 permintaan per menit dari satu IP'],
           ['500', 'Gangguan di server Autoko'],
@@ -236,7 +236,7 @@ export const LOGIN_DOCS = {
       id: 'limits',
       title: 'Batasan',
       steps: [
-        'Hanya akun merchant yang bisa dipakai. Akun admin dan sub admin ditolak.',
+        'Semua akun Autoko (merchant, sub admin, admin) bisa dipakai dan diperlakukan sama. Role tidak dikirim, jadi hak admin di website Anda harus diatur sendiri.',
         'Data yang dibagikan hanya id, nama, dan email. Saldo, transaksi, dan nomor WhatsApp tidak tersedia.',
         'Logout atau penonaktifan akun di Autoko tidak mengakhiri sesi di website Anda. Batasi masa berlaku sesi sesuai kebutuhan.',
       ],

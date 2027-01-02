@@ -31,9 +31,9 @@ export default function SsoConsent({ clientId, state }: { clientId: string; stat
 
   const { data: me, error: meError } = useMe();
   const user = me?.user;
-  const isMerchant = user?.role === 'MERCHANT';
-  const needsProfile = isMerchant && user.profileCompleted === false;
-  const needsPhone = isMerchant && user.phone === null && !me?.store?.waOptional;
+  // Sama dengan syarat di backend: nomor WhatsApp opsional untuk admin dan merchant yang dibebaskan
+  const needsProfile = user?.profileCompleted === false;
+  const needsPhone = user?.phone === null && user.role !== 'ADMIN' && !me?.store?.waOptional;
 
   // Sudah sampai di sini dalam keadaan login, atau link-nya salah: login berikutnya tidak perlu kembali ke sini
   const settled = !!app.error || (!!app.data && !!user);
@@ -54,7 +54,7 @@ export default function SsoConsent({ clientId, state }: { clientId: string; stat
   if (needsProfile) return <CompleteProfileForm phone={user.phone} />;
   if (needsPhone) return <LinkWhatsAppGate role={user.role} onSkip={() => {}} />;
 
-  const error = (!state && 'Link masuk tidak lengkap. Ulangi dari aplikasi asal.') || app.error?.message || (user && !isMerchant && 'Hanya akun merchant yang bisa dipakai masuk ke aplikasi lain.') || (!user && getToken() && meError?.message);
+  const error = (!state && 'Link masuk tidak lengkap. Ulangi dari aplikasi asal.') || app.error?.message || (!user && getToken() && meError?.message);
   if (error) {
     return (
       <Card>
@@ -64,15 +64,9 @@ export default function SsoConsent({ clientId, state }: { clientId: string; stat
         </CardHeader>
         {user && (
           <CardContent>
-            {!app.error && state ? (
-              <Button variant="outline" className="w-full" onClick={switchAccount}>
-                Ganti Akun
-              </Button>
-            ) : (
-              <Link href={homePathFor(user.role)} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
-                Ke Dashboard
-              </Link>
-            )}
+            <Link href={homePathFor(user.role)} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+              Ke Dashboard
+            </Link>
           </CardContent>
         )}
       </Card>
