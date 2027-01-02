@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LoginForm from '@/features/auth/components/LoginForm';
+import { AuthHeading } from '@/features/auth/components/AuthHeading';
 import RegisterWa from '@/features/auth/components/RegisterWa';
+import { authPath } from '@/lib/session';
 import { Logo } from '@/components/shared/Logo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
@@ -63,7 +65,9 @@ function FormPattern() {
   );
 }
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ sso?: string | string[] }> }) {
+  const params = await searchParams;
+  const sso = typeof params.sso === 'string' ? params.sso : '';
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Panel branding (desktop) */}
@@ -92,10 +96,7 @@ export default function LoginPage() {
 
         <div className="w-full max-w-sm space-y-8">
           <Logo size="lg" className="lg:hidden" />
-          <div className="space-y-1.5">
-            <h2 className="text-2xl font-semibold tracking-tight">Masuk</h2>
-            <p className="text-sm text-muted-foreground">Gunakan email dan kata sandi akun Anda.</p>
-          </div>
+          <AuthHeading title="Masuk" appTitle="Masuk ke" description="Gunakan email dan kata sandi akun Autoko Anda." sso={sso} />
 
           <LoginForm />
 
@@ -105,16 +106,16 @@ export default function LoginPage() {
               atau
               <span className="h-px flex-1 bg-border" />
             </div>
-            <RegisterWa mode="login" />
+            <RegisterWa mode="login" sso={sso} />
           </div>
 
           <p className="border-t pt-6 text-sm text-muted-foreground">
             Belum punya akun?{' '}
-            <Link href="/register" className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={authPath('/register', sso)} className="font-medium text-primary underline-offset-4 hover:underline">
               Daftar via WhatsApp
             </Link>
 . Lupa kata sandi?{' '}
-            <Link href="/forgot-password" className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={authPath('/forgot-password', sso)} className="font-medium text-primary underline-offset-4 hover:underline">
               Atur ulang via WhatsApp
             </Link>
           </p>

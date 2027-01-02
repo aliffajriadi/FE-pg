@@ -30,6 +30,11 @@ export const schema = z
     announcementTone: z.enum(['info', 'warning', 'success']),
     announcementStartsAt: z.string(),
     announcementEndsAt: z.string(),
+    ssoRedirectUri: z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^(https:\/\/[^\s#]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[^\s#]*)?)?$/, 'Harus https:// (http hanya untuk localhost) dan tanpa #'),
   })
   .superRefine((v, ctx) => {
     if (compareVersions(v.minVersion.replace(/^v/i, ''), v.latestVersion.replace(/^v/i, '')) > 0) {
@@ -65,6 +70,7 @@ export const EMPTY_VALUES: FormValues = {
   announcementTone: 'info',
   announcementStartsAt: '',
   announcementEndsAt: '',
+  ssoRedirectUri: '',
 };
 
 export const toFormValues = (app: ExternalApp): FormValues => ({
@@ -80,6 +86,7 @@ export const toFormValues = (app: ExternalApp): FormValues => ({
   announcementTone: app.announcementTone,
   announcementStartsAt: toLocalInput(app.announcementStartsAt),
   announcementEndsAt: toLocalInput(app.announcementEndsAt),
+  ssoRedirectUri: app.ssoRedirectUri,
 });
 
 export const toPayload = (v: FormValues): ExternalAppInput => ({

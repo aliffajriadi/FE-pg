@@ -1,5 +1,6 @@
 import { API_URL } from '@/lib/api/client';
 import { HTTP_CODES, LIVE_DOCS, VERIFY_NODE, VERIFY_PHP } from './content';
+import { LOGIN_DOCS } from './content-login';
 import { MYPG_DOCS } from './content-mypg';
 
 const code = (text: string, lang = '') => `\`\`\`${lang}\n${text}\n\`\`\``;
@@ -82,6 +83,24 @@ export function docsMarkdown(variant: 'live' | 'mypg') {
   ].join('\n\n')}\n`;
 }
 
+/** Dokumentasi "Masuk dengan Autoko" dalam Markdown. */
+export function loginDocsMarkdown() {
+  const sections = LOGIN_DOCS.sections.map((s) =>
+    [
+      `## ${s.title}`,
+      s.desc,
+      s.steps && list(s.steps),
+      ...(s.code ?? []).map((c) => `${c.title}:\n\n${code(c.text, c.lang)}`),
+      s.table && table(s.table.head, s.table.rows),
+      s.warning && `> **Perhatian:** ${s.warning}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  );
+  return `${[`# ${LOGIN_DOCS.title}`, LOGIN_DOCS.tagline, ...sections].join('\n\n')}\n`;
+}
+
 /** Response file .md, dibuka langsung di browser atau dibaca AI lewat URL. */
-export const markdownResponse = (variant: 'live' | 'mypg') =>
-  new Response(docsMarkdown(variant), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+export const textMarkdown = (text: string) => new Response(text, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+
+export const markdownResponse = (variant: 'live' | 'mypg') => textMarkdown(docsMarkdown(variant));

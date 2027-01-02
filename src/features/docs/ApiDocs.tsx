@@ -31,7 +31,7 @@ const METHOD_CLASS = {
   POST: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
 };
 
-function Section({ id, title, desc, children }: { id: string; title: string; desc?: string; children: React.ReactNode }) {
+export function Section({ id, title, desc, children }: { id: string; title: string; desc?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-6 space-y-4 border-b pb-10">
       <div>
@@ -43,7 +43,7 @@ function Section({ id, title, desc, children }: { id: string; title: string; des
   );
 }
 
-function Code({ children }: { children: string }) {
+export function Code({ children }: { children: string }) {
   return (
     <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-4 font-mono text-xs leading-relaxed">
       <code>{children}</code>
@@ -51,7 +51,7 @@ function Code({ children }: { children: string }) {
   );
 }
 
-function Callout({ tone = 'info', children }: { tone?: 'info' | 'warning'; children: React.ReactNode }) {
+export function Callout({ tone = 'info', children }: { tone?: 'info' | 'warning'; children: React.ReactNode }) {
   return (
     <p
       className={cn(
@@ -66,7 +66,7 @@ function Callout({ tone = 'info', children }: { tone?: 'info' | 'warning'; child
   );
 }
 
-function Steps({ steps }: { steps: string[] }) {
+export function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="space-y-2">
       {steps.map((step, i) => (
@@ -81,7 +81,7 @@ function Steps({ steps }: { steps: string[] }) {
   );
 }
 
-function SimpleTable({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
+export function SimpleTable({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">

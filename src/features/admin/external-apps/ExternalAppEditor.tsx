@@ -77,6 +77,47 @@ function VersionStats({ stats, latest, min }: { stats: ExternalAppStats | undefi
   );
 }
 
+/** Client ID & secret untuk server software lain. Secret hanya terlihat sekali setelah dibuat. */
+function SsoCredentials({ app }: { app: ExternalApp }) {
+  const create = useApiMutation(() => adminApi.createSsoSecret(app.id));
+  const secret = create.data?.data.secret;
+  const exists = app.hasSsoSecret || !!secret;
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Client ID</p>
+        <CopyField value={app.slug} />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Client Secret</p>
+        {secret ? (
+          <>
+            <CopyField value={secret} />
+            <p className="text-xs text-muted-foreground">Salin sekarang, secret tidak ditampilkan lagi. Simpan di server, jangan di kode browser.</p>
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground">{exists ? 'Sudah dibuat.' : 'Belum dibuat. Login belum bisa dipakai.'}</p>
+        )}
+      </div>
+      {exists ? (
+        <ConfirmAction
+          title="Ganti client secret?"
+          description="Secret lama langsung tidak berlaku. Login di software itu gagal sampai secret barunya dipasang."
+          confirmLabel="Ganti Secret"
+          onConfirm={() => create.mutateAsync()}
+          type="button"
+        >
+          Ganti Secret
+        </ConfirmAction>
+      ) : (
+        <Button type="button" variant="outline" size="sm" disabled={create.isPending} onClick={() => create.mutate()}>
+          Buat Secret
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function EditorForm({ app, stats }: { app: ExternalApp | null; stats?: ExternalAppStats }) {
   const router = useRouter();
   const editing = !!app;
@@ -188,6 +229,24 @@ function EditorForm({ app, stats }: { app: ExternalApp | null; stats?: ExternalA
                   <Input id="app-ends" type="datetime-local" {...form.register('announcementEndsAt')} />
                 </FormField>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Masuk dengan Autoko</CardTitle>
+              <CardDescription>
+                Merchant bisa masuk ke software web ini memakai akun Autoko. Kosongkan alamat callback untuk mematikan.{' '}
+                <a href="/docs/login" target="_blank" rel="noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
+                  Lihat dokumentasi
+                </a>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField label="Alamat Callback" htmlFor="app-sso" error={errors.ssoRedirectUri?.message} hint="Halaman di software itu yang menerima user setelah login.">
+                <Input id="app-sso" type="url" placeholder="https://toko.com/auth/akuqris/callback" {...form.register('ssoRedirectUri')} />
+              </FormField>
+              {app ? <SsoCredentials app={app} /> : <p className="text-xs text-muted-foreground">Client ID dan secret tersedia setelah aplikasi disimpan.</p>}
             </CardContent>
           </Card>
         </div>

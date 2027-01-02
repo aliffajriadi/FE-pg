@@ -1,4 +1,4 @@
-import { clearSession, getToken } from '@/lib/session';
+import { authPath, clearSession, getToken } from '@/lib/session';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:2000/api';
 
@@ -32,8 +32,8 @@ async function request(endpoint: string, options: RequestInit = {}): Promise<Res
     if (response.status === 401 && token && typeof window !== 'undefined') {
       clearSession();
       // Navigasi penuh (bukan router) agar seluruh state/cache client ikut ter-reset
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = '/login';
+      const { pathname, search } = window.location;
+      window.location.href = authPath('/login', pathname === '/sso' ? (new URLSearchParams(search).get('client_id') ?? '') : '');
     }
     const error = await response.json().catch(() => ({}));
     throw new ApiError(error.message || `Terjadi kesalahan (${response.status})`, response.status);

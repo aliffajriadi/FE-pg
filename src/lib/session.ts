@@ -38,6 +38,35 @@ export function clearSession() {
   Cookies.remove('role');
 }
 
+const LOGIN_RETURN_KEY = 'login-return';
+/** Halaman masuk / daftar / lupa kata sandi. `sso` (client ID) ikut dibawa bila user datang dari software lain. */
+export const authPath = (path: '/login' | '/register' | '/forgot-password', sso?: string) => (sso ? `${path}?sso=${encodeURIComponent(sso)}` : path);
+
+/** Halaman tujuan setelah login (persetujuan masuk ke software lain), diingat per tab. Hanya diisi path internal. */
+export function saveLoginReturn(path: string) {
+  try {
+    sessionStorage.setItem(LOGIN_RETURN_KEY, path);
+  } catch {
+    // storage diblokir: setelah login user masuk ke dashboard dan perlu mengulang dari aplikasi asal
+  }
+}
+
+export function clearLoginReturn() {
+  try {
+    sessionStorage.removeItem(LOGIN_RETURN_KEY);
+  } catch {
+    // tidak ada yang tersimpan
+  }
+}
+
+export function afterLoginPath(role?: string) {
+  try {
+    return sessionStorage.getItem(LOGIN_RETURN_KEY) ?? homePathFor(role);
+  } catch {
+    return homePathFor(role);
+  }
+}
+
 export function homePathFor(role?: string) {
   return role === 'ADMIN' ? '/admin' : role === 'SUBADMIN' ? '/subadmin' : '/dashboard';
 }

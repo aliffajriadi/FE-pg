@@ -14,13 +14,13 @@ export function useMe() {
   });
 }
 
-export function useLogout() {
+export function useLogout(loginPath = '/login') {
   const router = useRouter();
   const queryClient = useQueryClient();
 
   return () => {
     clearSession();
     queryClient.clear();
-    router.replace('/login');
+    router.replace(loginPath);
   };
 }

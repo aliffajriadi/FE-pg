@@ -124,12 +124,14 @@ export interface ExternalApp {
   announcementTone: 'info' | 'warning' | 'success';
   announcementStartsAt: string | null;
   announcementEndsAt: string | null;
+  ssoRedirectUri: string;
+  hasSsoSecret: boolean;
   createdAt: string;
   updatedAt: string;
   /** Jumlah pengecekan dalam 7 hari terakhir (hanya di daftar) */
   recentChecks?: number;
 }
-export type ExternalAppInput = Partial<Omit<ExternalApp, 'id' | 'createdAt' | 'updatedAt' | 'recentChecks'>>;
+export type ExternalAppInput = Partial<Omit<ExternalApp, 'id' | 'createdAt' | 'updatedAt' | 'recentChecks' | 'hasSsoSecret'>>;
 export interface ExternalAppStats {
   days: number;
   total: number;
@@ -526,6 +528,7 @@ export const adminApi = {
   getExternalApp: (id: number) => fetchApi<ApiResponse<{ app: ExternalApp; stats: ExternalAppStats }>>(`/admin/external-apps/${id}`),
   createExternalApp: (body: ExternalAppInput) => fetchApi<ApiResponse<ExternalApp>>('/admin/external-apps', json('POST', body)),
   updateExternalApp: (id: number, body: ExternalAppInput) => fetchApi<ApiResponse<ExternalApp>>(`/admin/external-apps/${id}`, json('PUT', body)),
+  createSsoSecret: (id: number) => fetchApi<ApiResponse<{ secret: string }>>(`/admin/external-apps/${id}/sso-secret`, json('POST')),
   deleteExternalApp: (id: number) => fetchApi<Msg>(`/admin/external-apps/${id}`, json('DELETE')),
   getMypgLicenses: (params: ListParams & { status?: MypgLicenseStatus }) =>
     fetchApi<

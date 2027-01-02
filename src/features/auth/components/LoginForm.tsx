@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { authApi } from '@/lib/api/auth';
-import { homePathFor, setSession } from '@/lib/session';
+import { afterLoginPath, setSession } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
@@ -38,7 +38,7 @@ export default function LoginForm() {
     mutationFn: authApi.login,
     onSuccess: ({ data }, { remember }) => {
       setSession(data.token, data.user.role, remember);
-      router.replace(homePathFor(data.user.role));
+      router.replace(afterLoginPath(data.user.role));
     },
   });
 

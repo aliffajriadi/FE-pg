@@ -9,7 +9,7 @@ import { WhatsAppIcon } from '@/components/shared/WhatsAppIcon';
 import { authApi } from '@/lib/api/auth';
 import { merchantApi } from '@/lib/api/merchant';
 import { useApiMutation } from '@/hooks/use-api-mutation';
-import { homePathFor, setSession } from '@/lib/session';
+import { afterLoginPath, authPath, setSession } from '@/lib/session';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/shared/FormField';
@@ -57,12 +57,15 @@ const startFor = (mode: Mode, oldToken?: string) =>
  */
 export default function RegisterWa({
   mode = 'register',
+  sso,
   oldToken,
   onVerified,
   onRestart,
   updatePassword = merchantApi.updatePassword,
 }: {
   mode?: Mode;
+  /** Client ID software lain asal user (halaman masuk, daftar, lupa kata sandi) */
+  sso?: string;
   oldToken?: string;
   onVerified?: (token: string) => void;
   /** phone-new dengan oldToken: nomor gagal disimpan, minta parent mengulang dari verifikasi nomor lama */
@@ -98,7 +101,7 @@ export default function RegisterWa({
     if (status.data?.status !== 'done') return;
     save(mode, null);
     setSession(status.data.token, status.data.user.role);
-    router.replace(homePathFor(status.data.user.role));
+    router.replace(afterLoginPath(status.data.user.role));
   }, [status.data, router, mode]);
 
   const reset = () => {
@@ -160,7 +163,7 @@ export default function RegisterWa({
           const res = await authApi.resetPassword(pending.token, password);
           save(mode, null);
           setSession(res.data.token, res.data.user.role);
-          router.replace(homePathFor(res.data.user.role));
+          router.replace(afterLoginPath(res.data.user.role));
           return res;
         }}
       />
@@ -202,7 +205,7 @@ export default function RegisterWa({
           Ulangi
         </button>
         {failed && (mode === 'register' || mode === 'login' || mode === 'reset') && (
-          <Link href={mode === 'register' ? '/login' : '/register'} className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={authPath(mode === 'register' ? '/login' : '/register', sso)} className="font-medium text-primary underline-offset-4 hover:underline">
             {mode === 'register' ? 'Masuk' : 'Daftar'}
           </Link>
         )}
